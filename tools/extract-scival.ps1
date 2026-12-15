@@ -16,7 +16,7 @@
     Multiple Metrics (연도별 논문수·FWCI)
 #>
 param(
-  [Parameter(Mandatory = $true)][string]$Xlsx,
+  [Parameter(Mandatory = $true)][string[]]$Xlsx,   # 엑셀 1개(직접 모은 파일) 또는 SciVal 내보내기 여러 개
   [Parameter(Mandatory = $true)][int]$Issue,
   [string]$Description = '',
   [string]$YonseiDocTypes = '',
@@ -28,9 +28,11 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-# --- read workbook (works even while it is open in Excel) ---
-$tmp = [System.IO.Path]::GetTempFileName()
-$in = [System.IO.File]::Open($Xlsx, 'Open', 'Read', 'ReadWrite')
+# --- read workbook(s) (works even while open in Excel) ---
+$sheets = @()
+foreach ($XlsxFile in $Xlsx) {
+$tmp =[System.IO.Path]::GetTempFileName()
+$in = [System.IO.File]::Open($XlsxFile, 'Open', 'Read', 'ReadWrite')
 $outS = [System.IO.File]::Create($tmp); $in.CopyTo($outS); $outS.Close(); $in.Close()
 $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
 function Read-Xml($name) {
@@ -47,7 +49,6 @@ $relMap = @{}; foreach ($r in $rels.Relationships.Relationship) { $relMap[$r.Id]
 $nsR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
 # every row of every sheet: list of @{ n=rowNumber; c=@{ 'A'='..'; 'B'='..' } }
-$sheets = @()
 foreach ($s in $wb.workbook.sheets.sheet) {
   $target = $relMap[$s.GetAttribute('id', $nsR)] -replace '^/?xl/', ''
   $doc = Read-Xml ('xl/' + $target)
@@ -64,6 +65,7 @@ foreach ($s in $wb.workbook.sheets.sheet) {
   $sheets += , @{ name = $s.name; rows = $rows }
 }
 $zip.Dispose(); Remove-Item $tmp
+}
 
 # --- split into SciVal blocks (each starts with 'Data set') ---
 $blocks = @()
@@ -121,6 +123,11 @@ function Get-Table($block, [string]$headerA) {
   }
   return $out
 }
+function SrcId($v) {   # 내보내기 원본은 큰 번호를 2.11E10, 26991.0처럼 줌
+  if ($null -eq $v -or $v -eq '') { return $v }
+  if ($v -match '^[\d.]+([Ee][+-]?\d+)?$') { return ([decimal]::Parse($v, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture)).ToString('0') }
+  return $v
+}
 function Num($v) { if ($null -eq $v -or $v -eq '' -or $v -eq '-') { return $null }; return [double]::Parse($v, [Globalization.CultureInfo]::InvariantCulture) }
 function Rnd($v, [int]$d = 2) { $n = Num $v; if ($null -eq $n) { return $null }; return [math]::Round($n, $d) }
 function ExcelDate($v) { if (-not $v) { return $null }; return [DateTime]::FromOADate([double]$v).ToString('yyyy-MM-dd') }
@@ -176,10 +183,11 @@ $subjects = @($subjects | Sort-Object { - $_.output })
 # --- CiteScore quartiles ---
 $jq = Get-Table (Find-Block 'Publications by CiteScore quartile') 'CiteScore quartile'
 $jqOut = [ordered]@{}
+$jqYears = if ($yearList.Count) { $yearList } else { @(([int]$yr[0])..([int]$yr[1])) }
 foreach ($q in $jq) {
   $k = ($q['CiteScore quartile'] -split ' ')[0]
   if ($k -notmatch '^Q\d') { continue }
-  $jqOut[$k] = @($yearList | ForEach-Object { Num $q["$_"] })
+  $jqOut[$k] = @($jqYears | ForEach-Object { $v = $q["$_"]; if ($null -eq $v) { $v = $q["$_.0"] }; Num $v })   # 내보내기 원본은 연도 머리글이 2021.0
 }
 
 # --- countries, sources, topics, keyphrases ---
@@ -192,7 +200,7 @@ foreach ($c in (Get-Table (Find-Block 'Top 100 countries') 'Country/Region')) {
 }
 $sources = @()
 foreach ($s in (Get-Table (Find-Block 'Top 100 Scopus sources') 'Source ID' | Select-Object -First 20)) {
-  $sources += [ordered]@{ id = $s['Source ID']; name = $s['Scopus Source']; type = $s['Source type']; output = Num $s['Scholarly Output']; fwci = Rnd $s['Field-Weighted Citation Impact']; citations = Num $s['Citation Count'] }
+  $sources += [ordered]@{ id = (SrcId $s['Source ID']); name = $s['Scopus Source']; type = $s['Source type']; output = Num $s['Scholarly Output']; fwci = Rnd $s['Field-Weighted Citation Impact']; citations = Num $s['Citation Count'] }
 }
 $topicRows = Get-Table (Find-Block 'Topics within Topic Cluster') 'Topics'
 $topics = @()
@@ -221,7 +229,9 @@ function Entity-Summary($row, $outKey) {
   }
 }
 
-$exportDates = @($blocks | ForEach-Object { $_.meta['Date exported'] } | Where-Object { $_ } | ForEach-Object { [double]$_ })
+$exportDates = @($blocks | ForEach-Object { $_.meta['Date exported'] } | Where-Object { $_ } | ForEach-Object {
+    # 직접 모은 엑셀은 날짜 일련번호, SciVal 내보내기 원본은 '15 December 2026' 같은 글자
+    $dv = 0.0; if ([double]::TryParse($_, [ref]$dv)) { $dv } else { [DateTime]::Parse($_, [Globalization.CultureInfo]::InvariantCulture).ToOADate() } })
 $world = Entity-Summary $cW
 if (-not $world) { $world = [ordered]@{ output = $worldOut; fwci = Rnd $sum['Field-Weighted Citation Impact (Mean)']; citations = Num $sum['Citation Count'] } }
 $world['intlCollab'] = Num $sum['International Collaboration']
@@ -237,6 +247,8 @@ $world['topics'] = $topics
 $world['keyphrases'] = $keys
 
 $korea = Entity-Summary $cK
+# 요약 표가 없어도(SciVal 내보내기를 따로 받은 경우) 토픽 표가 있으면 토픽만이라도 채움 — 요약 수치는 나중에 넣기
+if (-not $korea -and (Find-Block 'All Topics by Scholarly Output' $Country)) { $korea = [ordered]@{} }
 if ($korea) {
   $korea['rank'] = $koreaRank
   $korea['outputByYear'] = Series $Country 'Scholarly Output'
@@ -246,6 +258,7 @@ if ($korea) {
 if ($koreaRank) { $kc = $countries[$koreaRank - 1]; $world['koreaRow'] = $kc }
 
 $yon = Entity-Summary $cY
+if (-not $yon -and (Find-Block 'All Topics by Scholarly Output' $Institution)) { $yon = [ordered]@{} }
 if ($yon) {
   $yon['outputByYear'] = Series $Institution 'Scholarly Output'
   $yon['fwciByYear'] = Series $Institution 'Field-Weighted Citation Impact'
