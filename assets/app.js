@@ -681,8 +681,8 @@
   const TABS = [
     { id: 'world', label: '전세계 연구현황', build: pageWorld, mount: mountWorld },
     { id: 'korea', label: '국내 연구현황', build: pageKorea, mount: mountKorea },
-    { id: 'intro', label: '최신 연구토픽서비스', build: pageIntro },
-    { id: 'db', label: '관련 데이터베이스 소개', build: pageDb }
+    { id: 'intro', label: '최신 연구토픽서비스 소개', build: pageIntro },
+    { id: 'db', label: '관련 데이터베이스', build: pageDb }
   ];
   const firstTab = d => d.draft ? 'intro' : TABS[0].id;   // 데이터 준비 중인 호는 소개부터
   function contactHtml() {
@@ -694,7 +694,7 @@
     document.querySelectorAll('.tabs a').forEach(a => {
       if (a.dataset.tab === tab.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    const pending = [['pending', '데이터 준비 중', `<p>${esc(tab.label)} 자료는 SciVal 데이터를 정리하는 대로 이곳에 게시됩니다.</p><p class="muted">먼저 <a href="#intro">최신 연구토픽서비스</a> 탭에서 서비스 소개와 분석 방법을 확인하실 수 있습니다.</p>`]];
+    const pending = [['pending', '데이터 준비 중', `<p>${esc(tab.label)} 자료는 SciVal 데이터를 정리하는 대로 이곳에 게시됩니다.</p><p class="muted">먼저 <a href="#intro">최신 연구토픽서비스 소개</a> 탭에서 서비스 소개와 분석 방법을 확인하실 수 있습니다.</p>`]];
     let secs;
     if (d.draft && tab.mount) secs = pending;
     else { try { secs = tab.build(d); } catch (e) { secs = pending; } }
