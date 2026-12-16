@@ -260,7 +260,7 @@
   $('sumTitle').textContent = `최근 5년간(${P}) 전세계 연구현황`;
   $('kpi').innerHTML = [['논문 수', n0(w.output)], ['FWCI', w.fwci.toFixed(2)], ['인용 수', n0(w.citations)], ['국제협력 논문 수', n0(w.intlCollab)], ['Topic PP*', Number(w.pp).toFixed(3), 'pp']]
     .map(([k, v, c]) => `<div class="${c || ''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  $('url').textContent = `https://yonseilib-research.github.io/yrs-toptopics/no.${d.issue}/`;
+  $('url').textContent = `https://yonsei-research2.github.io/yrs-toptopics/no.${d.issue}/`;
 
   /* ---- 연도별 논문 수 (막대) / FWCI (꺾은선) ---- */
   const Ls = d.years;
