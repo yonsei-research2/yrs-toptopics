@@ -98,7 +98,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
 .toc a:hover { color: var(--text); border-left-color: var(--text-2); }
 .toc .contact { margin-top: 24px; padding: 14px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); line-height: 1.6; color: var(--text-2); }
 .toc .contact b { color: var(--text); display: block; }
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .toc { position: static; display: none; } }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .toc { position: static; display: none; } }
 
 section.box { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; scroll-margin-top: 64px; }
 section.box > h2 { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
@@ -272,3 +272,10 @@ dialog.papers .pager button { font: inherit; font-size: 13px; min-width: 32px; p
 dialog.papers .pager button[aria-current="page"] { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 700; }
 dialog.papers .pager button:disabled { opacity: .4; cursor: default; }
 dialog.papers .pager .gap { color: var(--text-2); padding: 0 2px; }
+
+/* 전세계 연구현황 맨 위: 간결한 분석 대상과 방법 */
+dl.about { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 0; padding: 14px 16px; background: var(--surface-2); border-radius: 8px; }
+dl.about dt { font-weight: 700; white-space: nowrap; color: var(--brand-deep); }
+dl.about dd { margin: 0; }
+.more { margin: 12px 0 0; font-size: 14px; }
+@media (max-width: 560px) { dl.about { grid-template-columns: 1fr; gap: 2px; } dl.about dd + dt { margin-top: 10px; } }

@@ -320,6 +320,17 @@
     ];
   }
 
+  // 첫 화면(전세계 연구현황) 맨 위: '분석 대상과 방법'을 간결하게 줄인 안내. 자세한 내용은 '최신 연구토픽서비스' 탭
+  function aboutBox(d) {
+    return ['about', '분석 대상과 방법', `
+        <p class="lead">최신 연구토픽서비스는 전 세계에서 주목받는 <strong class="hl">상위 1% 토픽 클러스터</strong>를 선정하여 최근 연구 현황을 소개합니다.</p>
+        <dl class="about">
+          <dt>분석대상</dt><dd><b>${esc(d.tc)} ${esc(d.title)}</b>${d.description ? `<br><span class="muted">${esc(d.description)}</span>` : ''}</dd>
+          <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span>` : ''}</dd>
+        </dl>
+        <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>`];
+  }
+
   function pageWorld(d) {
     const w = d.world, P = `${d.period.from}-${d.period.to}`;
     const tcq = `토픽클러스터 "${esc(d.title)}"(${d.tc})`;
@@ -330,6 +341,7 @@
     const jq = w.journalQuartiles || {};
     const qColors = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
     return [
+      ...(worldFirst(d) ? [aboutBox(d)] : []),
       ['summary', 'Summary', `
         ${tiles([
           { k: '논문 수', v: n0(w.output) },
@@ -672,12 +684,16 @@
     { id: 'korea', label: '국내 연구현황', build: pageKorea, mount: mountKorea },
     { id: 'db', label: '관련 데이터베이스 소개', build: pageDb }
   ];
+  // #5부터: 전세계 연구현황이 첫 화면, '최신 연구토픽서비스'는 국내 연구현황 뒤(#4는 예전 순서 그대로)
+  const worldFirst = d => d.issue >= 5;
+  const tabsFor = d => worldFirst(d) ? ['world', 'korea', 'intro', 'db'].map(id => TABS.find(t => t.id === id)) : TABS;
+  const firstTab = d => d.draft ? 'intro' : tabsFor(d)[0].id;   // 데이터 준비 중인 호는 소개부터
   function contactHtml() {
     return `<div class="contact"><b>관련 문의</b>도서관 ${CONTACT.team}<br>☎ ${CONTACT.tel}<br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>`;
   }
   function render(d) {
-    const want = (location.hash || '#intro').slice(1).split('/')[0];
-    const tab = TABS.find(t => t.id === want) || TABS[0];
+    const want = location.hash.slice(1).split('/')[0] || firstTab(d);
+    const tab = TABS.find(t => t.id === want) || TABS.find(t => t.id === firstTab(d));
     document.querySelectorAll('.tabs a').forEach(a => {
       if (a.dataset.tab === tab.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -712,7 +728,7 @@
     $('#kicker').textContent = `SciVal을 활용한 최신 연구토픽서비스 (${d.issue})`;
     $('#title').textContent = d.title;
     $('#tc').textContent = `(Topic Cluster ${d.tc})`;
-    $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}">${esc(t.label)}</a>`).join('');
+    $('#tabs').innerHTML = tabsFor(d).map(t => `<a href="#${t.id}" data-tab="${t.id}">${esc(t.label)}</a>`).join('');
     render(d);
     addEventListener('hashchange', () => {
       const [tabId, sub] = location.hash.slice(1).split('/');
