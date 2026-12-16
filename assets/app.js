@@ -341,7 +341,7 @@
     const jq = w.journalQuartiles || {};
     const qColors = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
     return [
-      ...(worldFirst(d) ? [aboutBox(d)] : []),
+      aboutBox(d),
       ['summary', 'Summary', `
         ${tiles([
           { k: '논문 수', v: n0(w.output) },
@@ -679,15 +679,12 @@
 
   /* ---------- page shell ---------- */
   const TABS = [
-    { id: 'intro', label: '최신 연구토픽서비스', build: pageIntro },
     { id: 'world', label: '전세계 연구현황', build: pageWorld, mount: mountWorld },
     { id: 'korea', label: '국내 연구현황', build: pageKorea, mount: mountKorea },
+    { id: 'intro', label: '최신 연구토픽서비스', build: pageIntro },
     { id: 'db', label: '관련 데이터베이스 소개', build: pageDb }
   ];
-  // #5부터: 전세계 연구현황이 첫 화면, '최신 연구토픽서비스'는 국내 연구현황 뒤(#4는 예전 순서 그대로)
-  const worldFirst = d => d.issue >= 5;
-  const tabsFor = d => worldFirst(d) ? ['world', 'korea', 'intro', 'db'].map(id => TABS.find(t => t.id === id)) : TABS;
-  const firstTab = d => d.draft ? 'intro' : tabsFor(d)[0].id;   // 데이터 준비 중인 호는 소개부터
+  const firstTab = d => d.draft ? 'intro' : TABS[0].id;   // 데이터 준비 중인 호는 소개부터
   function contactHtml() {
     return `<div class="contact"><b>관련 문의</b>도서관 ${CONTACT.team}<br>☎ ${CONTACT.tel}<br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>`;
   }
@@ -728,7 +725,7 @@
     $('#kicker').textContent = `SciVal을 활용한 최신 연구토픽서비스 (${d.issue})`;
     $('#title').textContent = d.title;
     $('#tc').textContent = `(Topic Cluster ${d.tc})`;
-    $('#tabs').innerHTML = tabsFor(d).map(t => `<a href="#${t.id}" data-tab="${t.id}">${esc(t.label)}</a>`).join('');
+    $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}">${esc(t.label)}</a>`).join('');
     render(d);
     addEventListener('hashchange', () => {
       const [tabId, sub] = location.hash.slice(1).split('/');
