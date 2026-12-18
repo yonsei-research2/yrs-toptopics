@@ -501,3 +501,8 @@ body.home .hero .logo {
 body.home .list-head { display: block; }
 body.home .list-head h2 { margin: 0 0 6px; }
 body.home .list-head p { margin: 0 0 16px; text-align: left; max-width: none; }
+/* 큰 화면: 상단 제목과 본문을 한 덩어리(최대 1320px)로 가운데 정렬 */
+.wide-hero .hero-grid { max-width: 1320px; margin: 0 auto; }
+.wide-hero .shell { max-width: 1320px; margin: 0 auto; width: 100%; }
+.wide-hero main#content { max-width: none; }
+@media (min-width: 1321px) { .wide-hero .side { border-left: 1px solid var(--hair); } }
