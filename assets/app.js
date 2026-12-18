@@ -303,7 +303,7 @@
         <p>토픽 클러스터는 토픽을 생성하는 알고리즘과 동일한 직접 인용 알고리즘을 사용하여 형성됩니다. 토픽 간 인용 링크의 강도가 임계값에 도달하면 토픽 클러스터가 형성됩니다. 토픽 클러스터는 유사한 연구 관심을 가진 토픽을 더 광범위한 상위 수준의 연구 영역으로 집계한 것입니다. 이러한 토픽 클러스터는 더 구체적이거나 틈새 기저 토픽을 파고들기 전에 국가, 기관(또는 그룹) 또는 연구자(또는 그룹)이 수행하는 연구에 대해 더 폭넓게 이해하는 데 사용할 수 있습니다.</p>
         <p>94,000개의 각 토픽은 1,500개의 토픽 클러스터 중 하나에 매치되었습니다. 토픽과 마찬가지로 연구자 또는 기관은 여러 토픽 클러스터에 기여할 수 있지만 토픽은 하나의 토픽 클러스터에만 속할 수 있고 출판은 하나의 토픽(및 따라서 하나의 토픽 클러스터)에만 속할 수 있습니다.</p>
         <p>더 자세한 사항은 <a href="https://www.elsevier.com/ko-kr/products/scival/overview/topics" target="_blank" rel="noopener">Elsevier SciVal Topics 안내</a>를 참고해주시기 바랍니다.</p>
-        <figure class="wheel"><img src="${ROOT}assets/scival-topics-wheel.jpg" alt="SciVal Topics wheel: 주제 분야별 색으로 나눈 토픽 클러스터 원형 지도" loading="lazy"><figcaption>* 출처: <a href="https://www.elsevier.com/ko-kr/products/scival/overview/topics" target="_blank" rel="noopener">Elsevier SciVal Topics</a></figcaption></figure>`],
+        <figure class="wheel"><img src="${ROOT}assets/scival-topics-wheel.jpg" width="1160" height="1160" alt="SciVal Topics wheel: 주제 분야별 색으로 나눈 토픽 클러스터 원형 지도" loading="lazy"><figcaption>* 출처: <a href="https://www.elsevier.com/ko-kr/products/scival/overview/topics" target="_blank" rel="noopener">Elsevier SciVal Topics</a></figcaption></figure>`],
       ['metrics', '주요 지표 소개', `
         <h3>FWCI</h3>
         <p>동일한 출판연도, 주제 분야, 논문 유형에 따라 인용 수를 정규화한 인용 영향력 지수. 개별 논문의 영향력 평가 지수로 해당 논문이 속한 주제 분야, 논문 타입, 발표 연도에 따른 전 세계 평균 대비 피인용 비율을 산출한 값을 의미합니다. FWCI의 전 세계 평균은 1이며, FWCI가 1보다 크면 평균보다 높은 인용을, 1보다 작으면 평균 이하의 인용을 받은 것으로 해석됩니다. 예를 들어 FWCI가 1.20이면, 전 세계 평균보다 20% 더 많이 인용된 것을 의미합니다.</p>
@@ -685,28 +685,77 @@
     { id: 'db', label: '관련 데이터베이스', build: pageDb }
   ];
   const firstTab = d => d.draft ? 'intro' : TABS[0].id;   // 데이터 준비 중인 호는 소개부터
+  const ICON = {
+    world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/>',
+    korea: '<path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    intro: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+    db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/>'
+  };
+  const icon = id => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id] || ''}</svg>`;
+  // 왼쪽 세로 메뉴: 지금 보는 메뉴 아래에 세부 항목을 펼치고, 스크롤 위치에 맞춰 현재 항목을 표시
+  const SHORT = { intro: '서비스 소개' };   // 왼쪽 메뉴에서만 짧게(메뉴 이름과 겹치지 않게). 본문 제목은 그대로
+  function menuHtml(tab, secs) {
+    return TABS.map(t => {
+      const on = t.id === tab.id;
+      return `<a class="m" href="#${t.id}" data-tab="${t.id}"${on ? ' aria-current="page"' : ''}>${icon(t.id)}<span>${esc(t.label)}</span></a>`
+        + (on && secs.length > 1 ? `<div class="sub">${secs.map(s => `<a href="#${t.id}/${s[0]}" data-sec="${s[0]}">${esc(SHORT[s[0]] || s[1])}</a>`).join('')}</div>` : '');
+    }).join('');
+  }
+  // 세부 항목으로 이동: 가는 도중 그림이 늦게 불러와져 위치가 밀리면 다시 맞춤
+  function goTo(el) {
+    el.scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll('#content img').forEach(i => { if (!i.complete) i.addEventListener('load', () => el.scrollIntoView({ behavior: 'smooth' }), { once: true }); });
+  }
+  function spy() {
+    const links = [...document.querySelectorAll('#tabs .sub a')];
+    const boxes = links.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+    const run = () => {
+      spy.raf = 0;
+      if (!boxes.length) return;
+      let cur = boxes[0];
+      for (const b of boxes) if (b.getBoundingClientRect().top < innerHeight * 0.3) cur = b;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = boxes[boxes.length - 1];
+      links.forEach(a => a.classList.toggle('on', a.dataset.sec === cur.id));
+    };
+    if (!spy.bound) { spy.bound = true; addEventListener('scroll', () => { if (!spy.raf) spy.raf = requestAnimationFrame(() => spy.run()); }, { passive: true }); }
+    spy.run = run;
+    run();
+  }
   function contactHtml() {
     return `<div class="contact"><b>관련 문의</b>도서관 ${CONTACT.team}<br>☎ ${CONTACT.tel}<br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>`;
   }
   function render(d) {
     const want = location.hash.slice(1).split('/')[0] || firstTab(d);
     const tab = TABS.find(t => t.id === want) || TABS.find(t => t.id === firstTab(d));
-    document.querySelectorAll('.tabs a').forEach(a => {
-      if (a.dataset.tab === tab.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
+
     const pending = [['pending', '데이터 준비 중', `<p>${esc(tab.label)} 자료는 SciVal 데이터를 정리하는 대로 이곳에 게시됩니다.</p><p class="muted">먼저 <a href="#intro">최신 연구토픽서비스 소개</a> 탭에서 서비스 소개와 분석 방법을 확인하실 수 있습니다.</p>`]];
     let secs;
     if (d.draft && tab.mount) secs = pending;
     else { try { secs = tab.build(d); } catch (e) { secs = pending; } }
     const live = secs !== pending;
-    $('#content').innerHTML = `<div class="layout">
-      <aside class="toc"><p>${esc(tab.label)}</p>${secs.map(s => `<a href="#${tab.id}/${s[0]}">${esc(s[1])}</a>`).join('')}</aside>
-      <div>${secs.map(s => box(s[0], s[1], s[2])).join('')}</div></div>`;
+    $('#tabs').innerHTML = menuHtml(tab, secs);
+    $('#content').innerHTML = secs.map(s => box(s[0], s[1], s[2])).join('');
     if (tab.mount && live) { try { tab.mount(d); } catch (e) { console.error(e); } }
     const sub = (location.hash.split('/')[1]) || '';
     if (sub && document.getElementById(sub)) document.getElementById(sub).scrollIntoView();
-    else if (render.done) window.scrollTo({ top: $('.tabs').offsetTop, behavior: 'instant' });
+    else if (render.done) window.scrollTo({ top: Math.min(scrollY, $('#content').offsetTop - 12), behavior: 'instant' });
     render.done = true;
+    spy();
+  }
+
+  // 왼쪽 이번 호 카드: 발행된 호가 2개 이상이면 '다른 호 보기'로 바로 이동
+  async function issueSwitcher(d) {
+    const sel = $('#issueSel');
+    if (!sel) return;
+    try {
+      let list = await (await fetch(`${ROOT}data/issues.json`, { cache: 'no-cache' })).json();
+      if (!Array.isArray(list)) list = [list];
+      list = list.filter(i => i.issue).sort((a, b) => b.issue - a.issue);
+      if (list.length < 2) return;
+      sel.innerHTML = list.map(i => `<option value="${i.issue}"${i.issue === d.issue ? ' selected' : ''}>#${i.issue} · ${esc(i.tc)} ${esc(i.title)}</option>`).join('');
+      sel.addEventListener('change', () => { location.href = `${ROOT}no.${sel.value}/`; });
+      $('#issueSwitch').hidden = false;
+    } catch (e) { /* 목록을 못 읽으면 선택 상자 없이 */ }
   }
 
   async function init() {
@@ -724,13 +773,15 @@
     document.title = full;
     $('#kicker').textContent = `SciVal을 활용한 최신 연구토픽서비스 (${d.issue})`;
     $('#title').textContent = d.title;
-    $('#tc').textContent = `(Topic Cluster ${d.tc})`;
-    $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}">${esc(t.label)}</a>`).join('');
+    if ($('#issueNo')) $('#issueNo').textContent = `#${d.issue}`;
+    issueSwitcher(d);
+    $('#chips').innerHTML = [`Topic Cluster ${d.tc}`, d.period ? `분석기간 ${d.period.from}–${d.period.to}` : '', d.extracted ? `자료 추출일 ${dot(d.extracted)}` : '']
+      .filter(Boolean).map((c, i) => `<span${i ? '' : ' class="tc"'}>${esc(c)}</span>`).join('');
     render(d);
     addEventListener('hashchange', () => {
       const [tabId, sub] = location.hash.slice(1).split('/');
-      const cur = document.querySelector('.tabs a[aria-current]');
-      if (cur && cur.dataset.tab === tabId && sub) { const el = document.getElementById(sub); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
+      const cur = document.querySelector('#tabs a[aria-current]');
+      if (cur && cur.dataset.tab === tabId && sub) { const el = document.getElementById(sub); if (el) goTo(el); return; }
       render(d);
     });
   }
