@@ -277,26 +277,18 @@
   function tiles(list) { return `<div class="tiles">${list.map(t => `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v num">${t.v}</div>${t.s ? `<div class="s">${esc(t.s)}</div>` : ''}</div>`).join('')}</div>`; }
 
   function pageIntro(d) {
-    const name = `TC.${d.tc.replace('TC.', '')} ${d.title}`;
     return [
       ['intro', '최신 연구토픽서비스 소개', `
         <p class="lead"><b>최신 연구토픽서비스란?</b></p>
         <p>본 서비스는 Scopus 데이터를 기반으로 구축된 SciVal의 Topic 및 Topic Cluster 분석 결과를 활용하여, 최근 5년간 전 세계에서 활발하게 연구가 이루어진 유망 연구토픽을 체계적으로 분석하고 이를 교내 구성원에게 공유하는 연구전략 지원 서비스입니다.</p>
         <p>단순한 연구 키워드 나열이 아닌, 토픽 클러스터 단위의 분석을 통해 학문 분야별 논문 발행 현황, 주요 출판 저널, 연관 토픽 등 세부 정보를 종합적으로 파악할 수 있도록 지원합니다.</p>
-        <p>이에 따라 <strong class="hl">Top 1% of World Wide Topic Clusters by Prominence</strong>에 포함된 최상위 Topic Cluster를 선정·소개하며, 이를 통해 잠재력 있는 연구 영역을 발굴하고 연구주제 선정, 공동연구 파트너 탐색, 연구지원 정책 수립 등에 활용 가능한 실질적인 인사이트를 제공하고자 합니다.</p>`],
-      ['method', '분석 대상과 방법', `
-        <p class="lead"><b>[Yonsei Research Snapshot #${d.issue}]</b></p>
-        <ol>
-          <li><b>분석대상:</b> ${esc(name)} 토픽 클러스터 분석${d.description ? `<br><span class="muted">${esc(d.description)}</span>` : ''}</li>
-          <li><b>분석방법</b>
-            <ul class="plain">
-              <li>최근 5년간(${d.period.from}-${d.period.to}) Scopus에 등재된 논문을 대상으로 SciVal DB를 활용하여 분석 진행 (SciVal 자료 추출일: ${d.extracted ? dot(d.extracted) + '.' : '추후 게시'})</li>
-              <li>'Top 1% of world wide Topic Clusters by Prominence'에 해당하는 최상위 유망 토픽클러스터를 선정하여 심층분석 수행</li>
-            </ul></li>
-        </ol>
-        <figure class="poster">
-          <a href="${ROOT}posters/YRS_TopTopics_${String(d.issue).padStart(2, '0')}.png?v=20261215a" target="_blank" rel="noopener"><img src="${ROOT}posters/YRS_TopTopics_${String(d.issue).padStart(2, '0')}.png?v=20261215a" width="800" height="1455" loading="lazy" alt="최신 연구토픽서비스(${d.issue}) ${esc(name)} 요약 포스터" onerror="this.closest('figure').remove()"></a>
-        </figure>`],
+        <p>이에 따라 <strong class="hl">Top 1% of World Wide Topic Clusters by Prominence</strong>에 포함된 최상위 Topic Cluster를 선정·소개하며, 이를 통해 잠재력 있는 연구 영역을 발굴하고 연구주제 선정, 공동연구 파트너 탐색, 연구지원 정책 수립 등에 활용 가능한 실질적인 인사이트를 제공하고자 합니다.</p>
+        <p class="lead"><b>어떻게 분석하나요?</b></p>
+        <ul class="plain">
+          <li>최근 5년간 Scopus에 등재된 논문을 대상으로 SciVal DB를 활용하여 분석합니다.</li>
+          <li>'Top 1% of World Wide Topic Clusters by Prominence'에 해당하는 최상위 유망 토픽클러스터를 선정하여 심층분석합니다.</li>
+          <li>호마다 분석 대상 토픽클러스터와 분석기간, SciVal 자료 추출일은 <a href="#world/about">전세계 연구현황 &gt; 분석 대상과 방법</a>에서 확인할 수 있습니다.</li>
+        </ul>`],
       ['cluster', 'SciVal Topic Cluster', `
         <p class="lead"><b>토픽 및 토픽 클러스터는 어떻게 생성되나요?</b></p>
         <p>전체 인용 네트워크(1996년 이후 Scopus에 색인된 5,500만 개 이상의 출판물과 적어도 두 번 이상 인용된 색인화되지 않은 추가 문서 2,000만 개 이상 문서 사이의 10억 개 이상의 인용 링크)를 가져와 해당 네트워크를 대략 96,000개의 토픽으로 나눕니다.</p>
@@ -322,13 +314,22 @@
 
   // 첫 화면(전세계 연구현황) 맨 위: '분석 대상과 방법'을 간결하게 줄인 안내. 자세한 내용은 '최신 연구토픽서비스' 탭
   function aboutBox(d) {
+    const nn = String(d.issue).padStart(2, '0'), src = `${ROOT}posters/YRS_TopTopics_${nn}.png?v=20261215a`;
     return ['about', '분석 대상과 방법', `
+      <div class="about-wrap">
+       <div class="about-text">
         <p class="lead">최신 연구토픽서비스는 전 세계에서 주목받는 <strong class="hl">상위 1% 토픽 클러스터</strong>를 선정하여 최근 연구 현황을 소개합니다.</p>
         <dl class="about">
           <dt>분석대상</dt><dd><b>${esc(d.tc)} ${esc(d.title)}</b>${d.description ? `<br><span class="muted">${esc(d.description)}</span>` : ''}</dd>
           <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span>` : ''}</dd>
         </dl>
-        <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>`];
+        <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>
+       </div>
+       <figure class="poster-thumb">
+        <a href="${src}" target="_blank" rel="noopener" title="요약 포스터 크게 보기"><img src="${src}" width="800" height="1455" alt="최신 연구토픽서비스(${d.issue}) ${esc(d.tc)} ${esc(d.title)} 요약 포스터" onerror="this.closest('figure').remove()"></a>
+        <figcaption><a href="${src}" target="_blank" rel="noopener">요약 포스터 크게 보기 ↗</a></figcaption>
+       </figure>
+      </div>`];
   }
 
   function pageWorld(d) {
