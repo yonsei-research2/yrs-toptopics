@@ -326,8 +326,8 @@
         <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>
        </div>
        <figure class="poster-thumb">
-        <a href="${src}" target="_blank" rel="noopener" title="요약 포스터 크게 보기"><img src="${src}" width="800" height="1455" alt="최신 연구토픽서비스(${d.issue}) ${esc(d.tc)} ${esc(d.title)} 요약 포스터" onerror="this.closest('figure').remove()"></a>
-        <figcaption><a href="${src}" target="_blank" rel="noopener">요약 포스터 크게 보기 ↗</a></figcaption>
+        <a class="pt-frame" href="${src}" data-lightbox title="요약 포스터 크게 보기"><img src="${src}" width="800" height="1455" alt="최신 연구토픽서비스(${d.issue}) ${esc(d.tc)} ${esc(d.title)} 요약 포스터" onerror="this.closest('figure').remove()"></a>
+        <figcaption><a href="${src}" data-lightbox>요약 포스터 크게 보기</a></figcaption>
        </figure>
       </div>`];
   }
@@ -759,7 +759,34 @@
     } catch (e) { /* 목록을 못 읽으면 선택 상자 없이 */ }
   }
 
+  // 요약 포스터 크게 보기: 새 창 대신 이 화면 위에 큰 창(X·Esc·바깥 누르면 닫힘)
+  function lightbox() {
+    let dlg = null;
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-lightbox]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;   // Ctrl+클릭은 예전처럼 새 탭
+      e.preventDefault();
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.className = 'lightbox';
+        dlg.innerHTML = `<div class="lb-bar"><span class="lb-title"></span><button type="button" class="lb-x" aria-label="닫기">×</button></div><div class="lb-body"><img alt=""></div>`;
+        document.body.appendChild(dlg);
+        dlg.querySelector('.lb-x').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+        dlg.addEventListener('close', () => document.documentElement.classList.remove('lb-open-page'));
+      }
+      const img = a.closest('figure')?.querySelector('img') || a.querySelector('img');
+      dlg.querySelector('.lb-title').textContent = '요약 포스터';
+      const big = dlg.querySelector('.lb-body img');
+      big.src = a.href; big.alt = img ? img.alt : '요약 포스터';
+      dlg.querySelector('.lb-body').scrollTop = 0;
+      document.documentElement.classList.add('lb-open-page');
+      dlg.showModal();
+    });
+  }
+
   async function init() {
+    lightbox();
     const no = Number(new URLSearchParams(location.search).get('no')) || Number((location.pathname.match(/\/no\.(\d+)\/?(index\.html)?$/) || [])[1]);
     let d;
     try {

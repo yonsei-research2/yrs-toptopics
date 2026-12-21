@@ -516,3 +516,32 @@ body.home .list-head p { margin: 0 0 16px; text-align: left; max-width: none; }
   .about-wrap { grid-template-columns: 1fr; }
   .poster-thumb { width: 170px; margin: 4px auto 0; }
 }
+/* 첫 카드: 포스터는 글 높이에 맞춰 윗부분만 보이게(빈 공간 없앰) */
+.about-wrap { align-items: stretch; grid-template-columns: minmax(0, 1fr) 176px; }
+.about-text { display: flex; flex-direction: column; }
+.about-text .more { margin-top: auto; padding-top: 12px; }
+.poster-thumb { display: flex; flex-direction: column; min-height: 0; }
+.poster-thumb .pt-frame { position: relative; flex: 1; min-height: 220px; display: block; overflow: hidden; border-radius: 10px; border: 1px solid var(--hair); box-shadow: 0 4px 14px rgba(20,30,70,.12); transition: transform .15s, box-shadow .15s; }
+.poster-thumb .pt-frame::after { content: "크게 보기"; position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 0 9px; font-size: 12.5px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(20,28,70,.85)); }
+.poster-thumb .pt-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.poster-thumb a.pt-frame:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20,30,70,.18); }
+.poster-thumb a.pt-frame:hover img { transform: none; box-shadow: none; }
+.poster-thumb figcaption { display: none; }
+@media (max-width: 640px) {
+  .about-wrap { grid-template-columns: 1fr; }
+  .poster-thumb { width: auto; margin: 6px 0 0; }
+  .poster-thumb .pt-frame { flex: none; height: 200px; min-height: 0; }
+}
+
+/* 화면 안 큰 창 */
+html.lb-open-page { overflow: hidden; }
+dialog.lightbox { width: min(860px, 94vw); max-height: 94vh; padding: 0; border: 0; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(0,0,0,.35); overflow: hidden; display: flex; flex-direction: column; }
+dialog.lightbox:not([open]) { display: none; }
+dialog.lightbox::backdrop { background: rgba(12,16,40,.62); }
+.lb-bar { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--hair); }
+.lb-title { font-weight: 800; flex: 1; }
+.lb-open { font-size: 13px; }
+.lb-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; }
+.lb-x:hover { background: var(--hair); }
+.lb-body { overflow: auto; padding: 16px; background: var(--page); }
+.lb-body img { display: block; width: 100%; max-width: 800px; height: auto; margin: 0 auto; border-radius: 6px; }
