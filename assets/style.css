@@ -545,3 +545,5 @@ dialog.lightbox::backdrop { background: rgba(12,16,40,.62); }
 .lb-x:hover { background: var(--hair); }
 .lb-body { overflow: auto; padding: 16px; background: var(--page); }
 .lb-body img { display: block; width: 100%; max-width: 800px; height: auto; margin: 0 auto; border-radius: 6px; }
+/* 상단 로고: 흰색 투명 PNG(선명하게) — 예전 필터 효과는 끔 */
+.wide-hero .hero-brand img, body.home .hero .logo { filter: none; mix-blend-mode: normal; background: none; padding: 0; border-radius: 0; height: auto; }
