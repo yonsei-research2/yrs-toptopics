@@ -775,7 +775,7 @@
     $('#title').textContent = d.title;
     if ($('#issueNo')) $('#issueNo').textContent = `#${d.issue}`;
     issueSwitcher(d);
-    $('#chips').innerHTML = [`Topic Cluster ${d.tc}`, d.period ? `분석기간 ${d.period.from}–${d.period.to}` : '', d.extracted ? `자료 추출일 ${dot(d.extracted)}` : '']
+    $('#chips').innerHTML = [`Topic Cluster ${d.tc}`, d.period ? `분석기간 ${d.period.from}–${d.period.to}` : '']   // 자료 추출일은 상단에서 뺌(본문 '분석 대상과 방법'에 있음)
       .filter(Boolean).map((c, i) => `<span${i ? '' : ' class="tc"'}>${esc(c)}</span>`).join('');
     render(d);
     addEventListener('hashchange', () => {
