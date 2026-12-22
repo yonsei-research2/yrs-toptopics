@@ -778,3 +778,6 @@ html[data-theme] .tile.tile-key .s { color: var(--text-2); }
 
 /* ===== 2026-12-22 j: 연도별 차트·설명 문단도 카드 폭 끝까지 (다른 섹션과 맞춤) ===== */
 .charts2 { max-width: none; }
+
+/* ===== 2026-12-22 k: 연도별 차트는 작게(최대 580px) 카드 가운데, 설명 문단은 카드 폭 그대로 ===== */
+.charts2 figure.chart > svg { display: block; width: 100%; max-width: 580px; height: auto; margin: 0 auto; }
