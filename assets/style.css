@@ -781,3 +781,10 @@ html[data-theme] .tile.tile-key .s { color: var(--text-2); }
 
 /* ===== 2026-12-22 k: 연도별 차트는 작게(최대 580px) 카드 가운데, 설명 문단은 카드 폭 그대로 ===== */
 .charts2 figure.chart > svg { display: block; width: 100%; max-width: 580px; height: auto; margin: 0 auto; }
+
+/* ===== 2026-12-22 l: 연도별 차트 조금 크게(680px), 학술지 등급별 그래프는 작게(520px), 둘 다 가운데 ===== */
+.charts2 figure.chart > svg { max-width: 680px; }
+section#quartile figure.chart > svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+
+/* ===== 2026-12-22 m: 학술지 등급별 그래프도 연도별 FWCI와 같은 폭(680px) ===== */
+section#quartile figure.chart > svg { max-width: 680px; }
