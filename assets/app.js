@@ -274,7 +274,7 @@
 
   /* ---------- sections ---------- */
   function box(id, title, html) { return `<section class="box" id="${id}"><h2>${esc(title)}</h2>${html}</section>`; }
-  function tiles(list) { return `<div class="tiles">${list.map(t => `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v num">${t.v}</div>${t.s ? `<div class="s">${esc(t.s)}</div>` : ''}</div>`).join('')}</div>`; }
+  function tiles(list) { return `<div class="tiles">${list.map(t => `<div class="tile${t.hl ? ' tile-key' : ''}"><div class="k">${esc(t.k)}</div><div class="v num">${t.v}</div>${t.s ? `<div class="s">${esc(t.s)}</div>` : ''}</div>`).join('')}</div>`; }
 
   function pageIntro(d) {
     return [
@@ -349,7 +349,7 @@
           { k: 'FWCI', v: n2(w.fwci), s: '전세계 평균 = 1' },
           { k: '인용 수', v: n0(w.citations) },
           { k: '국제협력 논문 수', v: n0(w.intlCollab), s: w.intlCollabPct != null ? `전체의 ${n1(w.intlCollabPct)}%` : '' },
-          { k: 'Topic PP', v: w.pp != null ? Number(w.pp).toFixed(3) : '–', s: 'Prominence Percentile' }
+          { k: 'Topic PP', v: w.pp != null ? Number(w.pp).toFixed(3) : '–', s: 'Prominence Percentile', hl: true }
         ])}
         <p class="note">* Topic Prominence Percentile: 각 Topic에 대한 영향력 지수를 나타내는 지표이며, 100%에 가까울수록 지속적으로 발전 가능한 분야로 판단함.</p>
         <p>최근 5년간(${P}) 전세계에서 Topic Cluster "${esc(d.title)}"(${d.tc}) 관련하여 발행한 논문은 총 <strong class="hl">${n0(w.output)}건</strong>이며, FWCI는 <strong class="hl">${n2(w.fwci)}</strong>, 인용수는 <strong class="hl">${n0(w.citations)}건</strong>으로 나타났습니다.
@@ -785,6 +785,24 @@
     });
   }
 
+  // 미리보기(localhost)에서만: 보조색 비교용 작은 선택 상자. 실제 사이트(github.io)에는 나타나지 않음.
+  function themePicker() {
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    const opts = [['', '포스터식'], ['apricot', '살구'], ['teal', '청록'], ['lavender', '연보라']];
+    const cur = localStorage.getItem('yrs-theme') || '';
+    if (cur) document.documentElement.dataset.theme = cur;
+    const box = document.createElement('div');
+    box.className = 'theme-picker';
+    box.innerHTML = '<b>보조색</b>' + opts.map(([v, l]) => `<button type="button" data-v="${v}"${v === cur ? ' aria-pressed="true"' : ''}><i class="sw sw-${v || 'poster'}"></i>${l}</button>`).join('');
+    box.addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const v = btn.dataset.v;
+      if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+      localStorage.setItem('yrs-theme', v);
+      box.querySelectorAll('button').forEach(x => x.toggleAttribute('aria-pressed', x === btn));
+    });
+    document.body.appendChild(box);
+  }
   async function init() {
     lightbox();
     const no = Number(new URLSearchParams(location.search).get('no')) || Number((location.pathname.match(/\/no\.(\d+)\/?(index\.html)?$/) || [])[1]);

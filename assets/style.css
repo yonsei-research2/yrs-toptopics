@@ -696,3 +696,82 @@ body.home .hero .in::before, body.home .hero .in::after {
   .wide-hero .hero-grid::before, body.home .hero .in::before { width: 240px; height: 240px; right: -80px; top: 20px; }
   .wide-hero .hero-grid::after,  body.home .hero .in::after  { display: none; }
 }
+
+/* ===== 2026-12-22 e: 본문은 무채색 중심 – 연두는 상단과 카드 제목 막대·형광펜에만 ===== */
+:root {
+  --page: #f5f6f8;
+  --surface-2: #f3f4f6;
+  --hair: #e4e6ea;
+  --grid: #e8e9ec;
+  --menu-on: #eef0f3;
+}
+@media (prefers-color-scheme: dark) { :root { --page: #0d0e10; --surface-2: #1f2124; --hair: #2c2f34; --menu-on: #24272b; } }
+.menu .m[aria-current="page"] { background: var(--menu-on); color: var(--text); }
+.menu .m[aria-current="page"] svg { color: #6f9a35; opacity: 1; }
+dl.about dt { color: #3a3e45; }
+@media (prefers-color-scheme: dark) { .menu .m[aria-current="page"] { color: #f2f3f5; } .menu .m[aria-current="page"] svg { color: #a9cd72; } dl.about dt { color: #d6d9de; } }
+
+/* ===== 2026-12-22 f: 보조색 살구빛 – 연두(포인트) + 살구(수치·소제목) + 차콜 ===== */
+:root {
+  --apricot: #e59a52;
+  --apricot-ink: #a65a17;
+  --apricot-soft: #fdf4ea;
+  --lime-soft: #f2f7e9;
+}
+@media (prefers-color-scheme: dark) { :root { --apricot: #f0ad6a; --apricot-ink: #f3bd85; --apricot-soft: #2a2119; --lime-soft: #1f261a; } }
+/* 수치 타일: 따뜻한 살구 바탕, 라벨은 살구 글씨 */
+.tile { background: var(--apricot-soft); }
+.tile .k { color: var(--apricot-ink); }
+/* 분석대상/방법 상자: 아주 옅은 연두 */
+dl.about { background: var(--lime-soft); }
+dl.about dt { color: #4f7224; }
+@media (prefers-color-scheme: dark) { dl.about dt { color: #bcd98f; } }
+/* 카드 안 소제목: 밑줄 왼쪽에 짧은 살구 막대 */
+section.box h3.sub-h { background: linear-gradient(var(--apricot), var(--apricot)) left bottom / 40px 2px no-repeat; background-origin: border-box; }
+/* 왼쪽 메뉴: 보고 있는 메뉴는 옅은 연두 */
+.menu .m[aria-current="page"] { background: var(--lime-soft); }
+/* 목록 카드 수치 */
+.card .stats b, .card b { color: var(--text); }
+
+/* ===== 2026-12-22 g: 보조색 후보 (html[data-theme]) – 기본은 살구 ===== */
+html[data-theme="teal"]     { --apricot: #2f9e8f; --apricot-ink: #1d7469; --apricot-soft: #ebf6f4; }
+html[data-theme="lavender"] { --apricot: #8f84d6; --apricot-ink: #5b50ad; --apricot-soft: #f2f0fb; }
+html[data-theme="mustard"]  { --apricot: #d9a92e; --apricot-ink: #866409; --apricot-soft: #fcf6e2; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="teal"]     { --apricot: #4fc2b2; --apricot-ink: #7fd6ca; --apricot-soft: #16262a; }
+  html[data-theme="lavender"] { --apricot: #a9a0ec; --apricot-ink: #c3bcf5; --apricot-soft: #221f33; }
+  html[data-theme="mustard"]  { --apricot: #e8bd4f; --apricot-ink: #f0cf79; --apricot-soft: #2a2414; }
+}
+/* 미리보기 전용 선택 상자 */
+.theme-picker { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--hair); box-shadow: 0 6px 20px rgba(0,0,0,.12); font-size: 13px; }
+.theme-picker b { margin-right: 4px; }
+.theme-picker button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--hair); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.theme-picker button[aria-pressed] { border-color: var(--text); font-weight: 700; }
+.theme-picker .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.sw-apricot { background: #e59a52; } .sw-teal { background: #2f9e8f; } .sw-lavender { background: #8f84d6; } .sw-mustard { background: #d9a92e; }
+
+/* ===== 2026-12-22 h: 새 색을 더하지 않고 '포스터식' 명암 대비 – 기본값 =====
+   흰 타일 + 연두 윗선, Topic PP 타일만 차콜(포스터의 진한 PP 칸처럼), 소제목 막대는 연두 */
+:root { --apricot: #9cc15e; --apricot-ink: #5a6070; --apricot-soft: #ffffff; }
+.tile { background: var(--surface); border: 1px solid var(--hair); border-top: 3px solid #b5d67e; }
+.tile .k { color: var(--text-2); }
+.tile.tile-key { background: #26292e; border-color: #26292e; border-top-color: #b5d67e; }
+.tile.tile-key .k { color: #c9e0a5; }
+.tile.tile-key .v { color: #fff; }
+.tile.tile-key .s { color: rgba(255,255,255,.62); }
+@media (prefers-color-scheme: dark) { .tile.tile-key { background: #2f3a25; border-color: #2f3a25; } }
+/* 다른 후보(비교용) – 색 바탕 타일 */
+html[data-theme="apricot"]  { --apricot: #e59a52; --apricot-ink: #a65a17; --apricot-soft: #fdf4ea; }
+html[data-theme] .tile { background: var(--apricot-soft); border: 0; }
+html[data-theme] .tile .k { color: var(--apricot-ink); }
+html[data-theme] .tile.tile-key { background: var(--apricot-soft); }
+html[data-theme] .tile.tile-key .k { color: var(--apricot-ink); }
+html[data-theme] .tile.tile-key .v { color: var(--text); }
+html[data-theme] .tile.tile-key .s { color: var(--text-2); }
+.sw-poster { background: linear-gradient(90deg, #26292e 50%, #b5d67e 50%); }
+
+/* ===== 2026-12-22 i: 사용자 선택 – 모든 수치 타일을 흰 바탕 + 연두 윗선으로 통일(Topic PP도 같게) ===== */
+.tile.tile-key { background: var(--surface); border: 1px solid var(--hair); border-top: 3px solid #b5d67e; }
+.tile.tile-key .k { color: var(--text-2); }
+.tile.tile-key .v { color: var(--text); }
+.tile.tile-key .s { color: var(--text-2); }
