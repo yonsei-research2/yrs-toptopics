@@ -1252,6 +1252,11 @@
                    "top10Pct":  59.4,
                    "topJournal25Pct":  93.7,
                    "intlCollabPct":  60.3,
-                   "rank":  null
+                   "rank":  null,
+                   "docTypes":  {
+                                    "Article \u0026 Review":  235,
+                                    "Books \u0026 book chapters":  3,
+                                    "Short survey":  1
+                                }
                }
 }
