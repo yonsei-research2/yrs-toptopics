@@ -314,7 +314,7 @@
 
   // 첫 화면(전세계 연구현황) 맨 위: '분석 대상과 방법'을 간결하게 줄인 안내. 자세한 내용은 '최신 연구토픽서비스' 탭
   function aboutBox(d) {
-    const nn = String(d.issue).padStart(2, '0'), src = `${ROOT}posters/YRS_TopTopics_${nn}.png?v=20261215a`;
+    const nn = String(d.issue).padStart(2, '0'), src = `${ROOT}posters/YRS_TopTopics_${nn}.png?v=20261224b`;
     return ['about', '분석 대상과 방법', `
       <div class="about-wrap">
        <div class="about-text">
