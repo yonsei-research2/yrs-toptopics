@@ -788,3 +788,6 @@ section#quartile figure.chart > svg { display: block; width: 100%; max-width: 52
 
 /* ===== 2026-12-22 m: 학술지 등급별 그래프도 연도별 FWCI와 같은 폭(680px) ===== */
 section#quartile figure.chart > svg { max-width: 680px; }
+
+/* 맨 윗줄: 문구·버튼 없이 짙은 띠만 */
+.wide-hero .hero-top:empty, body.home .hero .hero-top:empty { box-sizing: border-box; height: 6px; padding: 0; }

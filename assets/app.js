@@ -382,7 +382,6 @@
       ['topics', 'Topics in this Topic Cluster', `
         <p>${tcq}에는 총 <b>${n0(w.topicCount)}개</b>의 토픽이 포함되어 있으며, 그 중에서 논문 수 기준 상위 ${w.topics.length}개 토픽을 리스트업하였습니다.
         ${n0(w.topicCount)}개의 토픽 중에서 "<b>${esc(t0.name)}</b>" 토픽의 논문수가 ${n0(t0.output)}건으로 가장 많았으며 FWCI는 ${n2(t0.fwci)}, PP는 ${Number(t0.pp).toFixed(3)}로 나타났습니다. 그 다음으로는 ${w.topics.slice(1, 3).map(t => `"${esc(t.name)}" 토픽 논문 수가 ${n0(t.output)}건`).join(', ')}으로 높게 나타났습니다.</p>
-        <figure class="tcwheel"><img src="${ROOT}assets/wheels/tc-wheel-${String(d.issue).padStart(2, '0')}.png?v=20261207f" alt="${d.tc} 토픽들의 SciVal Topics wheel 위치" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>* 출처: SciVal</figcaption></figure>
         ${table(topicCols, idx(w.topics))}`],
       ['keywords', '주요 연구 키워드', `
         <p>최근 5년간(${P}) ${tcq}에 포함되는 Scopus 등재문헌을 대상으로 제목, 초록, 저자키워드에 포함된 키프레이즈들을 추출하였습니다.
