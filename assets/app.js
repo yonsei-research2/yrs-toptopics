@@ -310,7 +310,7 @@
         <p class="lead">최신 연구토픽서비스는 전 세계에서 주목받는 <strong class="hl">상위 1% 토픽 클러스터</strong>를 선정하여 최근 연구 현황을 소개합니다.</p>
         <dl class="about">
           <dt>분석대상</dt><dd><b>${esc(d.tc)} ${esc(d.title)}</b>${d.description ? `<br><span class="muted">${esc(d.description)}</span>` : ''}</dd>
-          <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span>` : ''}</dd>
+          <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span><span class="about-note">* 수치는 자료 추출일 기준이며, 조회 시점에 따라 달라질 수 있습니다.</span>` : ''}</dd>
         </dl>
         <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>
        </div>

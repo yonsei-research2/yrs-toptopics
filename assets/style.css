@@ -791,3 +791,8 @@ section#quartile figure.chart > svg { max-width: 680px; }
 
 /* 맨 윗줄: 문구·버튼 없이 짙은 띠만 */
 .wide-hero .hero-top:empty, body.home .hero .hero-top:empty { box-sizing: border-box; height: 6px; padding: 0; }
+
+/* 포스터 미리보기: 옆 글 높이에 맞추되 포스터 비율(176×320)을 넘지 않게 → 양옆이 잘리지 않음 */
+.poster-thumb { justify-content: center; }
+.poster-thumb .pt-frame { max-height: 320px; }
+.about-note { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); }
