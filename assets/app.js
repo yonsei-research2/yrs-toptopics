@@ -427,8 +427,9 @@
       const f = p && p.fields[b.dataset.field];
       if (!f) return;
       const name = b.dataset.field, total = (subj[name] || {}).output || f.output;
-      dlg.innerHTML = `<div class="head"><div><h3>${esc(name)}</h3><p>전체 ${n0(total)}편 중 FWCI 상위 ${f.papers.length}편 · ${d.period.from}–${d.period.to}</p></div><button type="button" class="x" aria-label="닫기">×</button></div>
-        <ol>${f.papers.map(x => `<li><a href="https://www.scopus.com/record/display.uri?eid=${encodeURIComponent(x.e)}&origin=resultslist" target="_blank" rel="noopener">${esc(x.t)}</a>
+      const papers = f.papers.slice(0, total);   // 목록 CSV가 표보다 나중 자료라 더 많을 수 있음 → 표의 논문 수를 넘지 않게
+      dlg.innerHTML = `<div class="head"><div><h3>${esc(name)}</h3><p>전체 ${n0(total)}편 중 FWCI 상위 ${papers.length}편 · ${d.period.from}–${d.period.to}</p></div><button type="button" class="x" aria-label="닫기">×</button></div>
+        <ol>${papers.map(x => `<li><a href="https://www.scopus.com/record/display.uri?eid=${encodeURIComponent(x.e)}&origin=resultslist" target="_blank" rel="noopener">${esc(x.t)}</a>
           <div class="meta">${esc(x.a)} · <i>${esc(x.s)}</i> · ${x.y} · ${esc(x.k)} · <b>FWCI ${n2(x.f)}</b></div></li>`).join('')}</ol>
         <p class="note">* 제목을 누르면 Scopus 상세 페이지가 새 창으로 열립니다(학교 네트워크 또는 Scopus 로그인 필요). 한 논문이 여러 분야에 속할 수 있습니다.</p>`;
       dlg.showModal();
