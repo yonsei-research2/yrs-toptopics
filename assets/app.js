@@ -199,42 +199,32 @@
     const other = rest.reduce((a, s) => a + s.output, 0);
     if (other > 0) sl.push({ text: 'Other', v: other, c: '#698ed0', other: true, n: rest.length });
     const tot = sl.reduce((a, s) => a + s.v, 0);
-    const W = 760, H = 420, cx = 404, cy = 204, R = 122, r = 89, FS = 17.5, LH = 21, TOP = 8, BOTTOM = H - 6;
+    const W = 760, H = 420, cx = 404, cy = 222, R = 122, r = 89, LH = 17, TOP = 8, BOTTOM = H - 6;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': name, class: 'donut' });
+    host.appendChild(svg);
+    // 화면에 실제로 그려지는 글자 크기로 폭을 재서, 칸을 넘을 때만 두 줄로
+    const probe = svgEl('text', { x: 0, y: 0 }, svg), cs = getComputedStyle(probe);
     const mctx = document.createElement('canvas').getContext('2d');
-    mctx.font = `${FS}px ${getComputedStyle(document.body).fontFamily}`;
-    // 실제 글자 폭으로 판단해 칸을 넘을 때만 두 줄로 (퍼센트만 따로 떨어지지 않게 앞 단어와 붙임)
+    mctx.font = `${cs.fontSize} ${cs.fontFamily}`; probe.remove();
     const wrap = (t, right) => {
-      const AV = right ? W - cx - R - 38 : cx - R - 38;
+      const AV = (right ? W - cx : cx) - R - 40;
       if (mctx.measureText(t).width <= AV) return [t];
       const words = t.split(' ');
       for (let k = words.length - 2; k > 0; k--) { const a = words.slice(0, k).join(' '), b = words.slice(k).join(' '); if (mctx.measureText(a).width <= AV && mctx.measureText(b).width <= AV) return [a, b]; }
       const i = t.lastIndexOf(' ', 25); return [t.slice(0, i), t.slice(i + 1)];
     };
-    const RL = R + 30;
-    // 시작 각도를 주면 라벨 위치를 계산하고, 라벨이 제 조각에서 밀려난 최대 거리를 돌려준다
-    const layout = start => {
-      let a = start;
-      sl.forEach(s => { s.a0 = a; a += 2 * Math.PI * s.v / tot; s.a1 = a; s.mid = (s.a0 + s.a1) / 2; });
-      sl.forEach(s => { s.right = Math.cos(s.mid) >= 0; s.y0 = s.y = cy + RL * Math.sin(s.mid); s.lines = wrap(s.text, s.right); });
-      // 라벨끼리 겹치면 묶어서, 묶음 전체를 각 라벨의 원래 자리(조각 옆) 평균에 맞춰 위아래로 고르게 벌림 → 조각에서 멀어지지 않음
-      for (const side of [true, false]) {
-        const L = sl.filter(s => s.right === side).sort((p, q) => p.y0 - q.y0);
-        const hh = s => LH * s.lines.length + 2;
-        const place = b => {
-          let off = 0, sum = 0; b.items.forEach(s => { sum += s.y0 - off - hh(s) / 2; off += hh(s); });
-          b.h = off; b.top = Math.min(Math.max(sum / b.items.length, TOP), BOTTOM - b.h);
-        };
-        const B = L.map(s => ({ items: [s] })); B.forEach(place);
-        for (let i = 1; i < B.length; i++) {
-          if (B[i].top < B[i - 1].top + B[i - 1].h) { B[i - 1].items.push(...B[i].items); B.splice(i, 1); place(B[i - 1]); i = 0; }
-        }
-        B.forEach(b => { let off = b.top; b.items.forEach(s => { s.y = off + hh(s) / 2; off += hh(s); }); });
-      }
-      return Math.max(...sl.map(s => Math.abs(s.y - s.y0)));
-    };
+    const RL = R + 20;
     // #4처럼 12시 방향에서 시작해 값이 큰 분야부터 시계 방향(오른쪽 → 아래)으로
-    layout(-Math.PI / 2);
+    let ang = -Math.PI / 2;
+    sl.forEach(s => { s.a0 = ang; ang += 2 * Math.PI * s.v / tot; s.a1 = ang; s.mid = (s.a0 + s.a1) / 2; });
+    sl.forEach(s => { s.right = Math.cos(s.mid) >= 0; s.y0 = s.y = cy + RL * Math.sin(s.mid); s.lines = wrap(s.text, s.right); s.h = LH * s.lines.length + 3; });
+    // 라벨은 제 조각 바로 바깥에 두고, 겹칠 때만 원의 옆에서 위(아래)쪽으로 차례로 밀어낸다 → 선이 되꺾이지 않음
+    for (const right of [true, false]) for (const up of [true, false]) {
+      const L = sl.filter(s => s.right === right && (s.y0 < cy) === up).sort((p, q) => up ? q.y0 - p.y0 : p.y0 - q.y0);
+      L.forEach((s, i) => { const p = L[i - 1]; if (p) { const gap = (p.h + s.h) / 2; s.y = up ? Math.min(s.y0, p.y - gap) : Math.max(s.y0, p.y + gap); } });
+      // 칸 밖으로 나가면 끝에서부터 되밀기
+      for (let i = L.length - 1, lim = up ? TOP : BOTTOM; i >= 0; i--) { const s = L[i], y = up ? Math.max(s.y, lim + s.h / 2) : Math.min(s.y, lim - s.h / 2); if (y === s.y) break; s.y = y; lim = up ? y + s.h / 2 : y - s.h / 2; }
+    }
     const pt = (rad, ang) => [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
     sl.forEach(s => {
       const big = s.a1 - s.a0 > Math.PI ? 1 : 0, [x0, y0] = pt(R, s.a0), [x1, y1] = pt(R, s.a1), [x2, y2] = pt(r, s.a1), [x3, y3] = pt(r, s.a0);
@@ -247,14 +237,13 @@
     });
     // #4처럼: 라벨은 원을 따라 조각 가까이 두고, 모든 라벨을 조각과 선으로 잇는다
     sl.forEach(s => {
-      const [ex, ey] = pt(R, s.mid), [kx, ky] = pt(R + 12, s.mid);
-      const dy = s.y - cy, dx = Math.max(60, Math.sqrt(Math.max(0, RL * RL - dy * dy)));
-      const lx = s.right ? cx + dx : cx - dx, tx = s.right ? lx + 4 : lx - 4;
-      svgEl('polyline', { points: `${ex},${ey} ${kx},${ky} ${lx},${s.y}`, fill: 'none', stroke: 'var(--text-2)', 'stroke-opacity': .55, 'stroke-width': 1 }, svg);
-      const t = svgEl('text', { x: tx, y: s.y - LH * (s.lines.length - 1) / 2 + 4, 'text-anchor': s.right ? 'start' : 'end', 'font-size': FS }, svg);
+      const [ex, ey] = pt(R + 2, s.mid);
+      // 원 중심에서 조각 가운데를 지나는 직선이 라벨 높이와 만나는 점 = 선 끝 (꺾임 없는 한 줄)
+      const k = Math.min(1.8, Math.max(1, (s.y - cy) / (s.y0 - cy) || 1)), lx = cx + RL * k * Math.cos(s.mid), tx = s.right ? lx + 5 : lx - 5;
+      svgEl('line', { x1: ex, y1: ey, x2: lx, y2: s.y, stroke: 'var(--text-2)', 'stroke-opacity': .55, 'stroke-width': 1 }, svg);
+      const t = svgEl('text', { x: tx, y: s.y - LH * (s.lines.length - 1) / 2 + 4, 'text-anchor': s.right ? 'start' : 'end' }, svg);
       s.lines.forEach((ln, i) => { const sp = svgEl('tspan', { x: tx, dy: i ? LH : 0 }, t); sp.textContent = ln; });
     });
-    host.appendChild(svg);
   }
 
   /* ---------- table builder ---------- */
@@ -314,7 +303,7 @@
 
   // 첫 화면(전세계 연구현황) 맨 위: '분석 대상과 방법'을 간결하게 줄인 안내. 자세한 내용은 '최신 연구토픽서비스' 탭
   function aboutBox(d) {
-    const nn = String(d.issue).padStart(2, '0'), src = `${ROOT}posters/YRS_TopTopics_${nn}.png?v=20261224b`;
+    const nn = String(d.issue).padStart(2, '0'), src = `${ROOT}posters/YRS_TopTopics_${nn}.png?v=20261224e`;
     return ['about', '분석 대상과 방법', `
       <div class="about-wrap">
        <div class="about-text">
