@@ -308,13 +308,12 @@
   const sl = top.map((s, i) => ({ text: `${s.name} (${s.share.toFixed(1)}%)`, v: s.output, c: XL[i] }));
   if (other > 0) sl.push({ text: 'Other', v: other, c: '#698ed0', other: true });
   const tot = sl.reduce((a, s) => a + s.v, 0);
-  const g = $('donut'), cx = 244, cy = 148, R = 100, r = 74, BOTTOM = 294, TOP = 4;
+  const g = $('donut'), cx = 236, cy = 176, R = 94, r = 69, TOP = 2, BOTTOM = 300;
   const pt = (rad, ang) => [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
-  const RL = R + 18, FS = 13.4, LH = 16;
+  const RL = R + 14, FS = 13, LH = 15;
   const mctx = document.createElement('canvas').getContext('2d');
   mctx.font = `${FS}px Pretendard, "Malgun Gothic", sans-serif`;
-  const wrap = (t, right) => {
-    const AV = right ? 440 - cx - RL - 8 : cx - R - 26 + 30;
+  const wrap = (t, AV) => {
     if (mctx.measureText(t).width <= AV) return [t];
     const ws = t.split(' ');
     for (let k = ws.length - 2; k > 0; k--) { const p = ws.slice(0, k).join(' '), q = ws.slice(k).join(' '); if (mctx.measureText(p).width <= AV && mctx.measureText(q).width <= AV) return [p, q]; }
@@ -324,24 +323,24 @@
   };
   let a = -Math.PI / 2;
   sl.forEach(s => { s.a0 = a; a += 2 * Math.PI * s.v / tot; s.a1 = a; s.mid = (s.a0 + s.a1) / 2; });
-  sl.forEach(s => { s.right = Math.cos(s.mid) >= 0; s.y0 = s.y = cy + RL * Math.sin(s.mid); s.lines = wrap(s.text, s.right); });
-  for (const side of [true, false]) {
-    const L = sl.filter(s => s.right === side).sort((p, q) => p.y0 - q.y0);
-    const hh = s => LH * s.lines.length + 1;
-    const place = b => { let off = 0, sum = 0; b.items.forEach(s => { sum += s.y0 - off - hh(s) / 2; off += hh(s); }); b.h = off; b.top = Math.min(Math.max(sum / b.items.length, TOP), BOTTOM - b.h); };
-    const B = L.map(s => ({ items: [s] })); B.forEach(place);
-    for (let i = 1; i < B.length; i++) if (B[i].top < B[i - 1].top + B[i - 1].h) { B[i - 1].items.push(...B[i].items); B.splice(i, 1); place(B[i - 1]); i = 0; }
-    B.forEach(b => { let off = b.top; b.items.forEach(s => { s.y = off + hh(s) / 2; off += hh(s); }); });
+  sl.forEach(s => {
+    s.right = Math.cos(s.mid) >= 0; s.y0 = s.y = cy + RL * Math.sin(s.mid);
+    const x = cx + RL * Math.cos(s.mid); s.lines = wrap(s.text, (s.right ? 440 - x : x) + 4); s.h = LH * s.lines.length + 2;
+  });
+  // 라벨은 조각 바로 바깥에 두고, 겹칠 때만 원의 옆에서 위(아래)쪽으로 차례로 밀어냄 (사이트 도넛과 같은 방식)
+  for (const right of [true, false]) for (const up of [true, false]) {
+    const L = sl.filter(s => s.right === right && (s.y0 < cy) === up).sort((p, q) => up ? q.y0 - p.y0 : p.y0 - q.y0);
+    L.forEach((s, i) => { const p = L[i - 1]; if (p) { const gap = (p.h + s.h) / 2; s.y = up ? Math.min(s.y0, p.y - gap) : Math.max(s.y0, p.y + gap); } });
+    for (let i = L.length - 1, lim = up ? TOP : BOTTOM; i >= 0; i--) { const s = L[i], y = up ? Math.max(s.y, lim + s.h / 2) : Math.min(s.y, lim - s.h / 2); if (y === s.y) break; s.y = y; lim = up ? y + s.h / 2 : y - s.h / 2; }
   }
   sl.forEach(s => {
     const big = s.a1 - s.a0 > Math.PI ? 1 : 0, [x0, y0] = pt(R, s.a0), [x1, y1] = pt(R, s.a1), [x2, y2] = pt(r, s.a1), [x3, y3] = pt(r, s.a0);
     mk(g, 'path', { d: `M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${big} 0 ${x3},${y3}Z`, fill: s.c, stroke: '#fff', 'stroke-width': 2 });
   });
   sl.forEach(s => {
-    const [ex0, ey0] = pt(R, s.mid), [kx, ky] = pt(R + 7, s.mid);
-    const dy = s.y - cy, dx = Math.max(40, Math.sqrt(Math.max(0, RL * RL - dy * dy)));
-    const lx = s.right ? cx + dx : cx - dx, tx = s.right ? lx + 3 : lx - 3;
-    mk(g, 'polyline', { points: `${ex0},${ey0} ${kx},${ky} ${lx},${s.y}`, fill: 'none', stroke: '#b5bac8', 'stroke-width': 0.9 });
+    const [ex0, ey0] = pt(R + 2, s.mid);
+    const k = Math.min(1.8, Math.max(1, (s.y - cy) / (s.y0 - cy) || 1)), lx = cx + RL * k * Math.cos(s.mid), tx = s.right ? lx + 4 : lx - 4;
+    mk(g, 'line', { x1: ex0, y1: ey0, x2: lx, y2: s.y, stroke: '#b5bac8', 'stroke-width': 0.9 });
     const t = mk(g, 'text', { x: tx, y: s.y - LH * (s.lines.length - 1) / 2 + 4, 'font-size': FS, 'text-anchor': s.right ? 'start' : 'end', fill: '#4a5068' });
     s.lines.forEach((ln, i) => mk(t, 'tspan', { x: tx, dy: i ? LH : 0 }, ln));
   });
