@@ -310,7 +310,7 @@
         <p class="lead">최신 연구토픽서비스는 전 세계에서 주목받는 <strong class="hl">상위 1% 토픽 클러스터</strong>를 선정하여 최근 연구 현황을 소개합니다.</p>
         <dl class="about">
           <dt>분석대상</dt><dd><b>${esc(d.tc)} ${esc(d.title)}</b>${d.description ? `<br><span class="muted">${esc(d.description)}</span>` : ''}</dd>
-          <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span><span class="about-note">* 수치는 자료 추출일 기준이며, 조회 시점에 따라 달라질 수 있습니다.</span>` : ''}</dd>
+          <dt>분석방법</dt><dd>최근 5년간(${d.period.from}-${d.period.to}) Scopus 등재 논문을 SciVal로 분석${d.extracted ? ` <span class="muted">(자료 추출일: ${dot(d.extracted)}.)</span>` : ''}</dd>
         </dl>
         <p class="more"><a href="#intro">서비스 소개와 지표 설명 자세히 보기 →</a></p>
        </div>
@@ -684,12 +684,24 @@
   const icon = id => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id] || ''}</svg>`;
   // 왼쪽 세로 메뉴: 지금 보는 메뉴 아래에 세부 항목을 펼치고, 스크롤 위치에 맞춰 현재 항목을 표시
   const SHORT = { intro: '서비스 소개' };   // 왼쪽 메뉴에서만 짧게(메뉴 이름과 겹치지 않게). 본문 제목은 그대로
+  // 수치가 있는 연구현황 화면(전세계·국내) 맨 아래에만 붙는 이용 유의사항. 다른 메뉴에서 '유의사항'을 누르면 전세계 연구현황의 박스로 이동
+  const hasNotice = tab => !!tab.mount;
+  const NOTICE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>';
+  function noticeHtml(d) {
+    return `<section class="notice" id="notice" aria-labelledby="notice-h">
+      <h2 id="notice-h">${NOTICE_ICON}최신 연구토픽서비스 이용 유의사항</h2>
+      <div class="notice-box">
+        <p>본 서비스는 도서관 학술정보서비스팀의 연구지원서비스의 일환으로 제공됩니다. 모든 수치는 <b>자료 추출일${d.extracted ? `(${dot(d.extracted)}.)` : ''} 기준</b>이며, SciVal(Scopus)의 데이터는 계속 변동되므로 조회 시점에 따라 실제 연구현황과 차이가 있을 수 있습니다.</p>
+      </div>
+    </section>`;
+  }
   function menuHtml(tab, secs) {
     return TABS.map(t => {
       const on = t.id === tab.id;
       return `<a class="m" href="#${t.id}" data-tab="${t.id}"${on ? ' aria-current="page"' : ''}>${icon(t.id)}<span>${esc(t.label)}</span></a>`
         + (on && secs.length > 1 ? `<div class="sub">${secs.map(s => `<a href="#${t.id}/${s[0]}" data-sec="${s[0]}">${esc(SHORT[s[0]] || s[1])}</a>`).join('')}</div>` : '');
-    }).join('');
+    }).join('')
+      + `<a class="m notice-link" href="#${hasNotice(tab) ? tab.id : TABS[0].id}/notice">${NOTICE_ICON}<span>유의사항</span></a>`;
   }
   // 세부 항목으로 이동: 가는 도중 그림이 늦게 불러와져 위치가 밀리면 다시 맞춤
   function goTo(el) {
@@ -724,10 +736,12 @@
     else { try { secs = tab.build(d); } catch (e) { secs = pending; } }
     const live = secs !== pending;
     $('#tabs').innerHTML = menuHtml(tab, secs);
-    $('#content').innerHTML = secs.map(s => box(s[0], s[1], s[2])).join('');
+    $('#content').innerHTML = secs.map(s => box(s[0], s[1], s[2])).join('') + (hasNotice(tab) ? noticeHtml(d) : '');
+    $('#tabs .notice-link').addEventListener('click', e => { const el = document.getElementById('notice'); if (el) { e.preventDefault(); goTo(el); } });
     if (tab.mount && live) { try { tab.mount(d); } catch (e) { console.error(e); } }
     const sub = (location.hash.split('/')[1]) || '';
-    if (sub && document.getElementById(sub)) document.getElementById(sub).scrollIntoView();
+    if (sub === 'notice' && document.getElementById(sub)) goTo(document.getElementById(sub));
+    else if (sub && document.getElementById(sub)) document.getElementById(sub).scrollIntoView();
     else if (render.done) window.scrollTo({ top: Math.min(scrollY, $('#content').offsetTop - 12), behavior: 'instant' });
     render.done = true;
     spy();

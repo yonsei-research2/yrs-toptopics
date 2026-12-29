@@ -795,4 +795,11 @@ section#quartile figure.chart > svg { max-width: 680px; }
 /* 포스터 미리보기: 옆 글 높이에 맞추되 포스터 비율(176×320)을 넘지 않게 → 양옆이 잘리지 않음 */
 .poster-thumb { justify-content: center; }
 .poster-thumb .pt-frame { max-height: 320px; }
-.about-note { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); }
+/* 이용 유의사항: 왼쪽 메뉴 항목 + 화면 맨 아래 박스 */
+.menu .notice-link { margin-top: 8px; }
+.notice { margin-top: 36px; scroll-margin-top: 70px; }
+.notice h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 15.5px; font-weight: 700; color: var(--text-2); }
+.notice h2::before { content: none; }
+.notice-box { padding: 16px 20px; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.notice-box p { margin: 0; }
+@media (max-width: 900px) { .menu .notice-link { margin-top: 0; } }
